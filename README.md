@@ -4,7 +4,10 @@ Node + React + Vite로 만든 간단한 명언 생성 웹앱입니다.
 
 저장소: [https://github.com/camp365/vibe-1216-node-react-vite](https://github.com/camp365/vibe-1216-node-react-vite)
 
+라이브: [https://camp365.github.io/vibe-1216-node-react-vite/](https://camp365.github.io/vibe-1216-node-react-vite/)
+
 ## 기능
+
 
 - **키워드 기반 명언 생성**: 주제·감정 키워드(예: 성공, 도전, 휴식)를 입력하고 「명언 생성하기」를 누르면 관련 명언을 카드로 표시
 - **태그 매칭**: 입력 키워드와 명언 `tag`가 부분 일치하면 그중 랜덤 선택, 일치 항목이 없으면 `일반 동기 부여 명언`에서 랜덤 선택
@@ -49,9 +52,16 @@ npm run dev
 | `npm run build` | 프로덕션 빌드 |
 | `npm run preview` | 빌드 결과 미리보기 |
 
+## GitHub Pages
+
+프로젝트 페이지 URL이 `/vibe-1216-node-react-vite/` 하위 경로이므로 `vite.config.js`의 `base`를 해당 경로로 설정했습니다.  
+`main` 푸시 시 GitHub Actions(`.github/workflows/deploy.yml`)가 `npm run build` 후 `dist`를 Pages에 배포합니다.
+
 ## 작업 이력
 
 1. `create-vite` 없이 Node + React + Vite 프로젝트 구조 구성
 2. 키워드 입력·랜덤 명언 카드 UI 구현
 3. 즐겨찾기 저장/삭제 및 `localStorage` 연동 추가
 4. GitHub 저장소 `camp365/vibe-1216-node-react-vite`에 배포(푸시)
+5. GitHub Pages용 `base` 경로 및 Actions 빌드 배포 설정
+
