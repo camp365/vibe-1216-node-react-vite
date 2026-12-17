@@ -2,12 +2,10 @@
 
 Node + React + Vite로 만든 간단한 명언 생성 웹앱입니다.
 
-저장소: [https://github.com/camp365/vibe-1216-node-react-vite](https://github.com/camp365/vibe-1216-node-react-vite)
-
-라이브: [https://camp365.github.io/vibe-1216-node-react-vite/](https://camp365.github.io/vibe-1216-node-react-vite/)
+- 저장소: [https://github.com/camp365/vibe-1216-node-react-vite](https://github.com/camp365/vibe-1216-node-react-vite)
+- 라이브: [https://camp365.github.io/vibe-1216-node-react-vite/](https://camp365.github.io/vibe-1216-node-react-vite/)
 
 ## 기능
-
 
 - **키워드 기반 명언 생성**: 주제·감정 키워드(예: 성공, 도전, 휴식)를 입력하고 「명언 생성하기」를 누르면 관련 명언을 카드로 표시
 - **태그 매칭**: 입력 키워드와 명언 `tag`가 부분 일치하면 그중 랜덤 선택, 일치 항목이 없으면 `일반 동기 부여 명언`에서 랜덤 선택
@@ -19,18 +17,20 @@ Node + React + Vite로 만든 간단한 명언 생성 웹앱입니다.
 - React 18
 - Vite 5 (개발 서버 포트 **5173** 고정, `strictPort`)
 - 기본 CSS (Tailwind 미사용, 다크모드 레이아웃)
+- GitHub Actions → GitHub Pages 자동 배포
 
 ## 프로젝트 구조
 
 ```
+├── .github/workflows/deploy.yml   # Pages 빌드·배포
 ├── index.html
 ├── package.json
-├── vite.config.js
+├── vite.config.js                 # base: /vibe-1216-node-react-vite/
 ├── README.md
 └── src/
-    ├── main.jsx      # 앱 진입점
-    ├── App.jsx       # 메인 UI · 명언/즐겨찾기 로직
-    └── styles.css    # 전체 스타일
+    ├── main.jsx                   # 앱 진입점
+    ├── App.jsx                    # 메인 UI · 명언/즐겨찾기 로직
+    └── styles.css                 # 전체 스타일
 ```
 
 명언 데이터는 `App.jsx`에 `{ text, author, tag }` 형태의 하드코딩 배열로 관리합니다.
@@ -49,19 +49,21 @@ npm run dev
 | 명령 | 설명 |
 |------|------|
 | `npm run dev` | 개발 서버 실행 (포트 5173) |
-| `npm run build` | 프로덕션 빌드 |
+| `npm run build` | 프로덕션 빌드 (`dist/`) |
 | `npm run preview` | 빌드 결과 미리보기 |
 
 ## GitHub Pages
 
-프로젝트 페이지 URL이 `/vibe-1216-node-react-vite/` 하위 경로이므로 `vite.config.js`의 `base`를 해당 경로로 설정했습니다.  
-`main` 푸시 시 GitHub Actions(`.github/workflows/deploy.yml`)가 `npm run build` 후 `dist`를 Pages에 배포합니다.
+프로젝트 URL이 `/vibe-1216-node-react-vite/` 하위 경로이므로 `vite.config.js`의 `base`를 해당 경로로 설정했습니다.
+
+`main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 `npm run build` 후 `dist`를 Pages에 배포합니다.  
+소스(`index.html`의 `/src/main.jsx`)를 그대로 서빙하면 JSX가 실행되지 않고 404가 나므로, 반드시 빌드 결과물을 배포해야 합니다.
 
 ## 작업 이력
 
-1. `create-vite` 없이 Node + React + Vite 프로젝트 구조 구성
-2. 키워드 입력·랜덤 명언 카드 UI 구현
+1. `create-vite` 없이 Node + React + Vite 프로젝트 구조 구성 (포트 5173)
+2. 키워드 입력·랜덤 명언 카드 UI 구현 (하드코딩 명언 배열)
 3. 즐겨찾기 저장/삭제 및 `localStorage` 연동 추가
-4. GitHub 저장소 `camp365/vibe-1216-node-react-vite`에 배포(푸시)
-5. GitHub Pages용 `base` 경로 및 Actions 빌드 배포 설정
-
+4. GitHub 저장소 `camp365/vibe-1216-node-react-vite`에 소스 푸시
+5. README에 기능·구조·실행 방법 정리 후 저장소에 반영
+6. GitHub Pages `main.jsx` 404 수정: `base` 경로 설정, Actions로 `dist` 배포, Pages 소스를 Actions로 전환
