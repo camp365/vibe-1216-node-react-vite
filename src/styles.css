@@ -66,6 +66,23 @@ body {
   border-color: #7a8494;
 }
 
+.language-select {
+  flex: 0 1 140px;
+  padding: 0.85rem 1rem;
+  border: 1px solid #3a3f4a;
+  border-radius: 12px;
+  background: #1a1d24;
+  color: #f3f1ee;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.language-select:focus {
+  border-color: #7a8494;
+}
+
 .generate-btn {
   padding: 0.85rem 1.35rem;
   border: none;
@@ -76,17 +93,43 @@ body {
   font-family: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
 
-.generate-btn:hover {
+.generate-btn:hover:not(:disabled) {
   transform: scale(1.05);
   background: #5b8aff;
 }
 
-.generate-btn:active {
+.generate-btn:active:not(:disabled) {
   transform: scale(1.02);
 }
+
+.generate-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.ai-btn {
+  background: #2f9e77;
+}
+
+.ai-btn:hover:not(:disabled) {
+  background: #38b889;
+}
+
+.error-message {
+  margin: 0;
+  max-width: 520px;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: rgba(180, 60, 60, 0.2);
+  border: 1px solid #8a4040;
+  color: #ffb4b4;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 
 .quote-card {
   width: 100%;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { generateQuoteWithGpt, LANGUAGE_OPTIONS } from './openaiQuote.js';
 
 const STORAGE_KEY = 'favorite-quotes';
 
@@ -35,10 +36,17 @@ function loadFavorites() {
   }
 }
 
+function languageLabel(code) {
+  return LANGUAGE_OPTIONS.find((item) => item.code === code)?.label ?? code;
+}
+
 function App() {
   const [keyword, setKeyword] = useState('');
+  const [language, setLanguage] = useState('ko');
   const [quote, setQuote] = useState(null);
   const [favorites, setFavorites] = useState(loadFavorites);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
@@ -47,7 +55,8 @@ function App() {
   const isCurrentSaved =
     quote != null && favorites.some((item) => quoteKey(item) === quoteKey(quote));
 
-  const handleGenerate = () => {
+  const handleGenerateLocal = () => {
+    setError('');
     const trimmed = keyword.trim().toLowerCase();
     const matched = trimmed
       ? quotes.filter((item) => item.tag.toLowerCase().includes(trimmed))
@@ -58,7 +67,20 @@ function App() {
         ? matched
         : quotes.filter((item) => item.tag === '일반 동기 부여 명언');
 
-    setQuote(pickRandom(pool));
+    setQuote({ ...pickRandom(pool), source: 'local', language: 'ko' });
+  };
+
+  const handleGenerateAi = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const generated = await generateQuoteWithGpt({ keyword, language });
+      setQuote(generated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'AI 명언 생성에 실패했습니다.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSave = () => {
@@ -80,21 +102,46 @@ function App() {
           type="text"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleGenerate()}
+          onKeyDown={(e) => e.key === 'Enter' && !loading && handleGenerateAi()}
           placeholder='주제나 감정 키워드 (예: "성공", "도전", "휴식")'
           aria-label="주제나 감정 키워드"
         />
-        <button className="generate-btn" type="button" onClick={handleGenerate}>
-          명언 생성하기
+        <select
+          className="language-select"
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+          aria-label="명언 언어"
+        >
+          {LANGUAGE_OPTIONS.map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <button className="generate-btn" type="button" onClick={handleGenerateLocal}>
+          로컬 명언
+        </button>
+        <button
+          className="generate-btn ai-btn"
+          type="button"
+          onClick={handleGenerateAi}
+          disabled={loading}
+        >
+          {loading ? 'AI 생성 중…' : 'AI 명언 생성'}
         </button>
       </div>
+
+      {error && <p className="error-message">{error}</p>}
 
       {quote && (
         <article className="quote-card">
           <p className="quote-text">"{quote.text}"</p>
           <p className="quote-author">— {quote.author}</p>
           <div className="quote-card-footer">
-            <span className="quote-tag">{quote.tag}</span>
+            <span className="quote-tag">
+              {quote.tag}
+              {quote.source === 'ai' ? ` · AI · ${languageLabel(quote.language)}` : ' · 로컬'}
+            </span>
             <button
               className="save-btn"
               type="button"
@@ -118,7 +165,10 @@ function App() {
                 <p className="favorite-text">"{item.text}"</p>
                 <p className="favorite-author">— {item.author}</p>
                 <div className="favorite-footer">
-                  <span className="quote-tag">{item.tag}</span>
+                  <span className="quote-tag">
+                    {item.tag}
+                    {item.source === 'ai' ? ` · AI · ${languageLabel(item.language)}` : ''}
+                  </span>
                   <button
                     className="remove-btn"
                     type="button"
